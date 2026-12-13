@@ -2,11 +2,13 @@ import Box from '@mui/material/Box';
 import {FlightMap} from '../../components/map/FlightMap.tsx';
 import {DetailsView} from '../../components/details/DetailsView/DetailsView.tsx';
 import styles from './RadarView.module.css';
+import {FlightTable} from '../../components/table/FlightTable.tsx';
 
 export function RadarView() {
     return (
         <Box className={styles.main}>
             <Box className={styles.left}>
+                <FlightTable/>
             </Box>
             <Box className={styles.middle}>
                 <FlightMap />

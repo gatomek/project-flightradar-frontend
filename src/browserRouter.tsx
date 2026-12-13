@@ -5,7 +5,6 @@ import {SettingsView} from './views/SettingsView/SettingsView';
 import {ProfileView} from './views/ProfileView/ProfileView';
 import {FileNotFoundView} from './views/FileNotFoundView/FileNotFoundView';
 import {appConfig, PageNotFoundProcessing} from './AppConfig.ts';
-import {FlightsView} from './views/FlightsView/FlightsView.tsx';
 
 export const browserRouter = createBrowserRouter(
     [
@@ -24,10 +23,6 @@ export const browserRouter = createBrowserRouter(
                 {
                     path: '/settings',
                     element: <SettingsView />
-                },
-                {
-                    path: '/flights',
-                    element: <FlightsView />
                 },
                 {
                     path: '/profile',

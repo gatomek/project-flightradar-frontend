@@ -13,26 +13,8 @@ export const flightTableColumns: MRT_ColumnDef<Airplane>[] = [
         size: 50
     },
     {
-        accessorKey: 'registration',
-        header: 'Register',
-        size: 50
-    },
-    {
         accessorKey: 'type',
         header: 'Type',
         size: 50
-    },
-    {
-        accessorKey: 'altitude',
-        header: 'Altitude',
-        size: 50
-    },
-    {
-        accessorKey: 'info',
-        header: 'Info',
-        size: 50,
-        filterVariant: 'multi-select',
-        filterSelectOptions: ['MIL', 'SEL', 'INT'],
-        columnFilterModeOptions: ['contains']
     }
 ];
