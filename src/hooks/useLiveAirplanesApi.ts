@@ -14,32 +14,20 @@ const normalizeAndApplyErrata = (data: AircraftData): AircraftData => {
     return {total: data.total, ac: corrected};
 };
 
-interface ApiProps {
-    location: string;
-}
-
-export function useLiveAirplanesApi(apiProps: ApiProps) {
+export function useLiveAirplanesApi() {
     const {keycloak} = useKeycloak();
-    const isCustomRequest = apiProps.location !== 'poland';
-    const url = isCustomRequest
-        ? 'https://113-30-190-16.cloud-xip.com:12000/logs'
-        : 'https://api.airplanes.live/v2/point/51.5/19/250';
+    const url = 'https://113-30-190-16.cloud-xip.com:12000/logs';
     const {data, isLoading, isFetching, isError, refetch} = useQuery({
         queryKey: ['liveAirplanesLogs'],
         queryFn: async (): Promise<AircraftData> => {
-            const res = await fetch(
-                url,
-                isCustomRequest
+            const res = await fetch(url, {
+                method: 'GET',
+                headers: keycloak.token
                     ? {
-                          method: 'GET',
-                          headers: keycloak.token
-                              ? {
-                                    Authorization: `Bearer ${keycloak.token}`
-                                }
-                              : {}
+                          Authorization: `Bearer ${keycloak.token}`
                       }
                     : {}
-            );
+            });
             if (!res.ok) {
                 throw new Error(`Failed to fetch flight data: ${res.status} ${res.statusText}`);
             }
@@ -47,12 +35,10 @@ export function useLiveAirplanesApi(apiProps: ApiProps) {
             return json as AircraftData;
         },
         refetchInterval: 15_000,
-        retry: 3,
-        retryDelay: 5_000,
-        refetchIntervalInBackground: true,
+        retry: 1,
         refetchOnReconnect: true,
-        refetchOnWindowFocus: false,
-        refetchOnMount: false,
+        refetchOnWindowFocus: true,
+        refetchOnMount: true,
         select: (data: AircraftData): AircraftData => normalizeAndApplyErrata(data)
     });
 

@@ -16,6 +16,7 @@ import 'leaflet.markercluster';
 import {type CustomTileLayer, type MapClickHandlerProps} from './FlightMap.types.ts';
 import {degreeToRadians, getClassNameByMarkerCount, paramsToIcon} from './FlightMapTools.ts';
 import styles from './FlightMap.module.css';
+import {useCurrentFlightApi} from '../../hooks/useCurrentFlightApi.ts';
 
 const DEFAULT_POSITION: LatLngTuple = [52.162, 20.96];
 
@@ -39,8 +40,8 @@ const createClusterCustomIcon = (cluster: L.MarkerCluster) => {
 
 export function FlightMap() {
     const [tileLayer] = useState<CustomTileLayer>(stadiaMapsTileLayer);
-    const location: string = useAppSelector((state) => state.radar.location);
-    const {data, isError} = useLiveAirplanesApi({location});
+    const {data, isError} = useLiveAirplanesApi();
+    const {data: currentFligh} = useCurrentFlightApi();
     const icao: string = useAppSelector((state) => state.aircraft.icao);
     const dispatch = useAppDispatch();
 
@@ -85,6 +86,8 @@ export function FlightMap() {
             otherAircrafts.push(f);
         }
     }
+
+    console.log("current flight: " + JSON.stringify(currentFligh, null, 4));
 
     return (
         <MapContainer
