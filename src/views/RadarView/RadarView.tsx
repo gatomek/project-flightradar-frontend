@@ -7,13 +7,15 @@ export function RadarView() {
     return (
         <Box className={styles.main}>
             <Box className={styles.left}>
+            </Box>
+            <Box className={styles.middle}>
+                <FlightMap />
+            </Box>
+            <Box className={styles.right}>
                 <Box className={styles.flightTable}></Box>
                 <Box className={styles.detailsView}>
                     <DetailsView />
                 </Box>
-            </Box>
-            <Box className={styles.right}>
-                <FlightMap />
             </Box>
         </Box>
     );
