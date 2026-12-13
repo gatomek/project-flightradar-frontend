@@ -2,7 +2,7 @@ import {createBrowserRouter, Navigate} from 'react-router-dom';
 import {MainContent} from './views/MainContent/MainContent';
 import {RadarView} from './views/RadarView/RadarView.tsx';
 import {SettingsView} from './views/SettingsView/SettingsView';
-import {ProfileView} from './views/ProfileView/ProfileView';
+import {AdminView} from './views/ProfileView/AdminView.tsx';
 import {FileNotFoundView} from './views/FileNotFoundView/FileNotFoundView';
 import {appConfig, PageNotFoundProcessing} from './AppConfig.ts';
 
@@ -25,8 +25,8 @@ export const browserRouter = createBrowserRouter(
                     element: <SettingsView />
                 },
                 {
-                    path: '/profile',
-                    element: <ProfileView />
+                    path: '/admin',
+                    element: <AdminView />
                 },
                 {
                     path: '*',

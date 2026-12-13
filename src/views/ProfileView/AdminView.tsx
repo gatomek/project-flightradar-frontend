@@ -1,10 +1,10 @@
 import Box from '@mui/material/Box';
-import styles from './ProfileView.module.css';
+import styles from './AdminView.module.css';
 
-export function ProfileView() {
+export function AdminView() {
     return (
         <Box className={styles.root}>
-            <h3>Profile</h3>
+            <h3>Administration</h3>
         </Box>
     );
 }
