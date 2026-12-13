@@ -10,7 +10,7 @@ export function useCurrentFlightApi() {
     const {data, isLoading, isFetching, isError, refetch} = useQuery({
         queryKey: ['currentFlightApi'],
         queryFn: async (): Promise<CurrentFlight> => {
-            const res = await fetch(url + '/' + icao, {
+            const res = await fetch(url + '/' + icao.toLowerCase(), {
                 method: 'GET',
                 headers: keycloak.token
                     ? {
