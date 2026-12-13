@@ -80,7 +80,9 @@ export function FlightMap() {
     const markerAircrafts: Feature<Point>[] = [];
     const otherAircrafts: Feature<Point>[] = [];
     for (const f of aircraftCollection) {
-        if (f.properties?.icao === icao) {
+        const toMarkers =
+            f.properties?.icao === icao || f.properties?.type === 'TWR';
+        if (toMarkers) {
             markerAircrafts.push(f);
         } else {
             otherAircrafts.push(f);
