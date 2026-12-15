@@ -8,7 +8,8 @@ body,
 
 :root {
     --radar-left-panel-config: 0px;
-    --radar-left-panel-width: 300px;
+    --radar-left-panel-width: 400px;
+    --radar-right-panel-width: 300px;
 }
 
 /* Remove focus outline for Leaflet elements */

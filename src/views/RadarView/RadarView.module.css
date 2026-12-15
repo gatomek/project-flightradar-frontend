@@ -7,10 +7,16 @@
 .left {
     width: var(--radar-left-panel-width);
     height: 100%;
+    overflow: hidden;
+}
+
+.middle {
+    width: calc(100% - var(--radar-left-panel-width) - var(--radar-right-panel-width));
+    overflow: hidden;
 }
 
 .right {
-    width: calc(100% - var(--radar-left-panel-width));
+    width: var(--radar-right-panel-width);
     height: 100%;
     overflow: hidden;
 }

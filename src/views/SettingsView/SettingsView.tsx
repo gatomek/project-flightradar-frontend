@@ -21,7 +21,7 @@ export function SettingsView() {
 
     const onSubmit = (data: FormInputs) => {
         dispatch(setRange(data.radar));
-        queryClient.invalidateQueries({queryKey: ['liveAirplanesLogs']});
+        void queryClient.invalidateQueries({queryKey: ['liveAirplanesLogs']});
     };
 
     return (
