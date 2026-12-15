@@ -5,8 +5,7 @@ import {useAppSelector} from '../../../hooks/hooks.ts';
 import type {AircraftParam} from './DetailsTable.types.ts';
 
 export const DetailsTable = () => {
-    const location: string = useAppSelector((state) => state.radar.location);
-    const {data: liveApiData} = useLiveAirplanesApi({location});
+    const {data: liveApiData} = useLiveAirplanesApi();
     const icao: string = useAppSelector((state): string => state.aircraft.icao);
     const liveData = liveApiData?.ac.find((ac) => ac.hex === icao);
 
