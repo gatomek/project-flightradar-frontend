@@ -14,9 +14,10 @@ const normalizeAndApplyErrata = (data: AircraftData): AircraftData => {
     return {total: data.total, ac: corrected};
 };
 
+const url = 'https://113-30-190-16.cloud-xip.com:12000/logs';
+
 export function useLiveAirplanesApi() {
     const {keycloak} = useKeycloak();
-    const url = 'https://113-30-190-16.cloud-xip.com:12000/logs';
     const {data, isLoading, isFetching, isError, refetch} = useQuery({
         queryKey: ['liveAirplanesLogs'],
         queryFn: async (): Promise<AircraftData> => {

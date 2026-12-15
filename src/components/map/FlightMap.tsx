@@ -17,6 +17,8 @@ import {type CustomTileLayer, type MapClickHandlerProps} from './FlightMap.types
 import {degreeToRadians, getClassNameByMarkerCount, paramsToIcon} from './FlightMapTools.ts';
 import styles from './FlightMap.module.css';
 import {useCurrentFlightApi} from '../../hooks/useCurrentFlightApi.ts';
+import {makeRoutePointCollection} from './makeRoutePointCollection.ts';
+import {flightPointIcon} from './icon/flightPointIconUtils.ts';
 
 const DEFAULT_POSITION: LatLngTuple = [52.162, 20.96];
 
@@ -41,13 +43,17 @@ const createClusterCustomIcon = (cluster: L.MarkerCluster) => {
 export function FlightMap() {
     const [tileLayer] = useState<CustomTileLayer>(stadiaMapsTileLayer);
     const {data, isError} = useLiveAirplanesApi();
-    const {data: currentFligh} = useCurrentFlightApi();
     const icao: string = useAppSelector((state) => state.aircraft.icao);
+    const {data: currentFlight} = useCurrentFlightApi();
     const dispatch = useAppDispatch();
-
     const aircraftCollection: Feature<Point>[] = useMemo(
         () => (isError ? [] : makeAircraftCollection(data, icao)),
         [data, icao, isError]
+    );
+
+    const routeCollection: Feature<Point>[] = useMemo(
+        () => makeRoutePointCollection(currentFlight?.route),
+        [currentFlight]
     );
 
     const onMapClickHandler = useCallback(() => dispatch(resetIcao()), [dispatch]);
@@ -77,19 +83,25 @@ export function FlightMap() {
         </Marker>
     );
 
+    const featureToFlightPointMarker = (f: Feature<Point>) => (
+        <Marker
+            key={f.properties?.icao}
+            title={f.properties?.icao}
+            position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
+            icon={flightPointIcon}
+        />
+    );
+
     const markerAircrafts: Feature<Point>[] = [];
     const otherAircrafts: Feature<Point>[] = [];
     for (const f of aircraftCollection) {
-        const toMarkers =
-            f.properties?.icao === icao || f.properties?.type === 'TWR';
+        const toMarkers = f.properties?.icao === icao || f.properties?.type === 'TWR';
         if (toMarkers) {
             markerAircrafts.push(f);
         } else {
             otherAircrafts.push(f);
         }
     }
-
-    console.log("current flight: " + JSON.stringify(currentFligh, null, 4));
 
     return (
         <MapContainer
@@ -117,6 +129,7 @@ export function FlightMap() {
                 {otherAircrafts.map((f) => featureToMarker(f))}
             </MarkerClusterGroup>
             {markerAircrafts.map((f) => featureToMarker(f))}
+            {routeCollection.map((f) => featureToFlightPointMarker(f))}
         </MapContainer>
     );
 }

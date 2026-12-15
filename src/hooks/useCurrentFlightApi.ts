@@ -1,14 +1,15 @@
 import {useQuery} from '@tanstack/react-query';
 import {useKeycloak} from '@react-keycloak/web';
-import {useAppSelector} from './hooks.ts';
 import type {CurrentFlight} from '../components/query/model/CurrentFlight.ts';
+import {useAppSelector} from './hooks.ts';
+
+const url = 'https://analyzer.gatomek.dev:12100/api/current-flight';
 
 export function useCurrentFlightApi() {
     const {keycloak} = useKeycloak();
     const icao: string = useAppSelector((state) => state.aircraft.icao);
-    const url = 'https://analyzer.gatomek.dev:12100/api/current-flight';
     const {data, isLoading, isFetching, isError, refetch} = useQuery({
-        queryKey: ['currentFlightApi'],
+        queryKey: [icao],
         queryFn: async (): Promise<CurrentFlight> => {
             const res = await fetch(url + '/' + icao.toLowerCase(), {
                 method: 'GET',
@@ -28,8 +29,7 @@ export function useCurrentFlightApi() {
         retry: 1,
         refetchOnReconnect: true,
         refetchOnWindowFocus: true,
-        refetchOnMount: true,
-        enabled: icao.length > 0
+        refetchOnMount: true
     });
 
     return {

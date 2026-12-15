@@ -8,7 +8,7 @@ export function RadarView() {
     return (
         <Box className={styles.main}>
             <Box className={styles.left}>
-                <FlightTable/>
+                <FlightTable />
             </Box>
             <Box className={styles.middle}>
                 <FlightMap />
