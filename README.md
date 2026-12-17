@@ -7,6 +7,7 @@ https://github.com/gatomek/project-flightradar-frontend
 ## Application
 
 - https://gatomek.github.io/project-flightradar-frontend
+- https://flightradar-gatomek.netlify.app/radar
 
 ## Katas
 

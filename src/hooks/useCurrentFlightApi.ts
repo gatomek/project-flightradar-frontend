@@ -29,7 +29,8 @@ export function useCurrentFlightApi() {
         retry: 1,
         refetchOnReconnect: true,
         refetchOnWindowFocus: true,
-        refetchOnMount: true
+        refetchOnMount: true,
+        enabled: icao.length > 0
     });
 
     return {
