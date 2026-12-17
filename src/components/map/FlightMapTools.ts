@@ -5,13 +5,11 @@ import {paramsToFlightIcon} from './icon/flightIconUtils.ts';
 export const getClassNameByMarkerCount = (count: number): string => {
     if (count > 100) {
         return 'cluster-large';
-    }
-
-    if (count > 10) {
+    } else if (count > 10) {
         return 'cluster-medium';
+    } else {
+        return 'cluster-small';
     }
-
-    return 'cluster-small';
 };
 
 export const paramsToIcon = (
@@ -21,12 +19,11 @@ export const paramsToIcon = (
 ) => {
     if (colorMarker === 'TWR') {
         return paramsToTowerIcon(marker);
-    }
-    if (colorMarker === 'GND') {
+    } else if (colorMarker === 'GND') {
         return paramsToGroundIcon(marker, heading);
+    } else {
+        return paramsToFlightIcon(marker, heading);
     }
-
-    return paramsToFlightIcon(marker, heading);
 };
 
 export const degreeToRadians = (degree: number): number => (degree * Math.PI) / 180;

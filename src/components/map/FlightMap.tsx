@@ -2,9 +2,9 @@ import {stadiaMapsTileLayer} from './tileLayers.ts';
 import {useCallback, useMemo, useState} from 'react';
 import {useLiveAirplanesApi} from '../../hooks/useLiveAirplanesApi.ts';
 import MarkerClusterGroup from 'react-leaflet-cluster';
-import type {Feature, Point} from 'geojson';
-import L, {type LatLngTuple, type LeafletMouseEvent} from 'leaflet';
-import {MapContainer, Marker, TileLayer, Tooltip, useMapEvent} from 'react-leaflet';
+import type {Feature, GeoJsonProperties, LineString, Point} from 'geojson';
+import L, {type LatLngTuple, type LeafletMouseEvent, type PathOptions} from 'leaflet';
+import {MapContainer, Marker, Polyline, TileLayer, Tooltip, useMapEvent} from 'react-leaflet';
 import {makeAircraftCollection} from './makeAircraftCollection.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/hooks.ts';
 import {resetIcao, setIcao} from '../../app/aircraft-slice.ts';
@@ -17,8 +17,14 @@ import {type CustomTileLayer, type MapClickHandlerProps} from './FlightMap.types
 import {degreeToRadians, getClassNameByMarkerCount, paramsToIcon} from './FlightMapTools.ts';
 import styles from './FlightMap.module.css';
 import {useCurrentFlightApi} from '../../hooks/useCurrentFlightApi.ts';
-import {makeRoutePointCollection} from './makeRoutePointCollection.ts';
+import {makeRouteLineCollection, makeRoutePointCollection} from './makeRoutePointCollection.ts';
 import {flightPointIcon} from './icon/flightPointIconUtils.ts';
+
+const routeOptions: PathOptions = {
+    color: 'blue',
+    weight: 1,
+    opacity: 1
+};
 
 const DEFAULT_POSITION: LatLngTuple = [52.162, 20.96];
 
@@ -40,6 +46,19 @@ const createClusterCustomIcon = (cluster: L.MarkerCluster) => {
     });
 };
 
+const featureToFlightPointMarker = (f: Feature<Point>) => (
+    <Marker
+        title={new Date(f.properties?.desc).toLocaleString()}
+        position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
+        icon={flightPointIcon}
+        zIndexOffset={-100}
+    />
+);
+
+const featureToFlightLineRoute = (f: Feature<LineString, GeoJsonProperties>) => {
+    return <Polyline pathOptions={routeOptions} positions={f.geometry.coordinates.map((p) => [p[1], p[0]])} />;
+};
+
 export function FlightMap() {
     const [tileLayer] = useState<CustomTileLayer>(stadiaMapsTileLayer);
     const {data, isError} = useLiveAirplanesApi();
@@ -51,46 +70,48 @@ export function FlightMap() {
         [data, icao, isError]
     );
 
-    const routeCollection: Feature<Point>[] = useMemo(
-        () => makeRoutePointCollection(currentFlight?.route),
+    const routePointCollection: Feature<Point>[] = useMemo(
+        () => makeRoutePointCollection(currentFlight?.icao, currentFlight?.route),
         [currentFlight]
     );
 
-    const onMapClickHandler = useCallback(() => dispatch(resetIcao()), [dispatch]);
+    const routeLineCollection: Feature<LineString, GeoJsonProperties> = useMemo(
+        () => makeRouteLineCollection(currentFlight?.icao, currentFlight?.route),
+        [currentFlight]
+    );
+
+    const onMapClickHandler = useCallback(() => {
+        dispatch(resetIcao());
+    }, [dispatch]);
 
     const onMarkerClickHandler = useCallback(
-        (evt: LeafletMouseEvent, feature: Feature): void => {
+        (_evt: LeafletMouseEvent, feature: Feature): void => {
             dispatch(setIcao(feature.properties?.icao ?? ''));
-            L.DomEvent.stopPropagation(evt);
         },
         [dispatch]
     );
 
-    const featureToMarker = (f: Feature<Point>) => (
-        <Marker
-            key={f.properties?.icao}
-            title={f.properties?.icao}
-            position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
-            icon={paramsToIcon(f.properties?.colorMarker, f.properties?.marker, f.properties?.heading)}
-            rotation={degreeToRadians(f.properties?.heading ?? 0)}
-            eventHandlers={{
-                click: (evt) => {
-                    onMarkerClickHandler(evt, f);
-                }
-            }}
-        >
-            <Tooltip direction={'top'} opacity={0.75} content={f.properties?.desc} />
-        </Marker>
-    );
-
-    const featureToFlightPointMarker = (f: Feature<Point>) => (
-        <Marker
-            key={f.properties?.icao}
-            title={f.properties?.icao}
-            position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
-            icon={flightPointIcon}
-        />
-    );
+    const featureToMarker = (f: Feature<Point>) => {
+        const heading = f.properties?.heading ?? 0;
+        return (
+            <Marker
+                bubblingMouseEvents={false}
+                interactive={true}
+                key={f.properties?.icao + ':' + heading}
+                title={f.properties?.icao}
+                position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
+                icon={paramsToIcon(f.properties?.colorMarker, f.properties?.marker, f.properties?.heading)}
+                rotation={degreeToRadians(heading)}
+                eventHandlers={{
+                    click: (evt) => {
+                        onMarkerClickHandler(evt, f);
+                    }
+                }}
+            >
+                <Tooltip direction={'top'} opacity={0.75} content={f.properties?.desc} />
+            </Marker>
+        );
+    };
 
     const markerAircrafts: Feature<Point>[] = [];
     const otherAircrafts: Feature<Point>[] = [];
@@ -129,7 +150,8 @@ export function FlightMap() {
                 {otherAircrafts.map((f) => featureToMarker(f))}
             </MarkerClusterGroup>
             {markerAircrafts.map((f) => featureToMarker(f))}
-            {routeCollection.map((f) => featureToFlightPointMarker(f))}
+            {routePointCollection.map((f) => featureToFlightPointMarker(f))}
+            {featureToFlightLineRoute(routeLineCollection)}
         </MapContainer>
     );
 }
