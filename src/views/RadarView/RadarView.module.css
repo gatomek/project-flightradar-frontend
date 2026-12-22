@@ -23,7 +23,9 @@
 }
 
 .middle {
-    width: calc(100% - var(--radar-left-panel-width) - var(--radar-right-panel-width) - 2 * var(--radar-toolstrip-panel-width));
+    width: calc(
+        100% - var(--radar-left-panel-width) - var(--radar-right-panel-width) - 2 * var(--radar-toolstrip-panel-width)
+    );
     overflow: hidden;
 }
 
