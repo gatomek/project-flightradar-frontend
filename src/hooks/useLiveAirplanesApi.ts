@@ -36,9 +36,7 @@ export function useLiveAirplanesApi() {
         queryFn: async (): Promise<AircraftData> => {
             const res = await fetch(targetUrl, {
                 method: 'GET',
-                headers: keycloak.token
-                    ? {Authorization: `Bearer ${keycloak.token}`}
-                    : {}
+                headers: keycloak.token ? {Authorization: `Bearer ${keycloak.token}`} : {}
             });
             if (!res.ok) {
                 throw new Error(`Failed to fetch flight data: ${res.status} ${res.statusText}`);

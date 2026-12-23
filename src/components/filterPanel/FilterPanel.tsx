@@ -19,11 +19,7 @@ export function FilterPanel() {
             <h2>Category</h2>
             <FormControl component={'fieldset'}>
                 <RadioGroup defaultValue={category}>
-                    <FormControlLabel
-                        value="all"
-                        control={<Radio />}
-                        label="All"
-                        onChange={() => onChange('all')} />
+                    <FormControlLabel value="all" control={<Radio />} label="All" onChange={() => onChange('all')} />
                     <FormControlLabel
                         value="military"
                         control={<Radio />}

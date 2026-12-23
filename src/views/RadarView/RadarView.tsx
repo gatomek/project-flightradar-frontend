@@ -77,13 +77,14 @@ export function RadarView() {
                     </IconButton>
                 </Tooltip>
             </Stack>
-            <Box className={styles.left}>{
+            <Box className={styles.left}>
                 {
-                    'flight-table': <FlightTable />,
-                    'route-config': <RoutePathConfigPanel />,
-                    'filters': <FilterPanel />
-                }[view]
-            }
+                    {
+                        'flight-table': <FlightTable />,
+                        'route-config': <RoutePathConfigPanel />,
+                        filters: <FilterPanel />
+                    }[view]
+                }
             </Box>
             <Box className={styles.middle}>
                 <FlightMap />
