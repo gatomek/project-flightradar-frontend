@@ -13,8 +13,15 @@ import AdminPanelSettingsSharpIcon from '@mui/icons-material/AdminPanelSettingsS
 import MapSharpIcon from '@mui/icons-material/MapSharp';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
+import {useState} from 'react';
+import {RoutePathConfigPanel} from '../../components/routeConfigPanel/RoutePathConfigPanel.tsx';
+import IconButton from '@mui/material/IconButton';
+
+type View = 'flight-table' | 'route-config';
 
 export function RadarView() {
+    const [view, setView] = useState<View>('flight-table');
+
     return (
         <Box className={styles.main}>
             <Stack
@@ -24,31 +31,49 @@ export function RadarView() {
                 useFlexGap={true}
                 alignItems={'center'}
             >
-                <Tooltip title={'Filtracja'}>
-                    <FilterAltSharpIcon color={'disabled'} />
+                <Tooltip title={'Filtracja'} placement={'right'}>
+                    <IconButton>
+                        <FilterAltSharpIcon color={'disabled'} />
+                    </IconButton>
                 </Tooltip>
-                <Tooltip title={'Konfiguracja toru lotu'}>
-                    <RouteSharpIcon color={'disabled'} />
+                <Tooltip title={'Konfiguracja toru lotu'} placement={'right'}>
+                    <IconButton>
+                        <RouteSharpIcon
+                            onClick={() => setView('route-config')}
+                            color={view === 'route-config' ? 'primary' : 'secondary'}
+                        />
+                    </IconButton>
                 </Tooltip>
-                <Tooltip title={'Tabela lotów'}>
-                    <TableRowsSharpIcon color={'disabled'} />
+                <Tooltip title={'Tabela lotów'} placement={'right'}>
+                    <IconButton>
+                        <TableRowsSharpIcon
+                            onClick={() => setView('flight-table')}
+                            color={view === 'flight-table' ? 'primary' : 'secondary'}
+                        />
+                    </IconButton>
                 </Tooltip>
-                <Tooltip title={'Ustawienia użytkownika'}>
-                    <SettingsSharpIcon color={'disabled'} />
+                <Tooltip title={'Ustawienia użytkownika'} placement={'right'}>
+                    <IconButton>
+                        <SettingsSharpIcon color={'disabled'} />
+                    </IconButton>
                 </Tooltip>
-                <Tooltip title={'Panel administratorski'}>
-                    <AdminPanelSettingsSharpIcon color={'disabled'} />
+                <Tooltip title={'Panel administratorski'} placement={'right'}>
+                    <IconButton>
+                        <AdminPanelSettingsSharpIcon color={'disabled'} />
+                    </IconButton>
                 </Tooltip>
-                <Tooltip title={'Podkład mapowy'}>
-                    <MapSharpIcon color={'disabled'} />
+                <Tooltip title={'Podkład mapowy'} placement={'right'}>
+                    <IconButton>
+                        <MapSharpIcon color={'disabled'} />
+                    </IconButton>
                 </Tooltip>
-                <Tooltip title={'Login'}>
-                    <PersonSharpIcon color={'disabled'} />
+                <Tooltip title={'Login'} placement={'right'}>
+                    <IconButton>
+                        <PersonSharpIcon color={'disabled'} />
+                    </IconButton>
                 </Tooltip>
             </Stack>
-            <Box className={styles.left}>
-                <FlightTable />
-            </Box>
+            <Box className={styles.left}>{view === 'flight-table' ? <FlightTable /> : <RoutePathConfigPanel />}</Box>
             <Box className={styles.middle}>
                 <FlightMap />
             </Box>
@@ -59,8 +84,10 @@ export function RadarView() {
                 </Box>
             </Box>
             <Stack direction={'column'} spacing={1} className={styles.rightToolStrip} alignItems={'center'}>
-                <Tooltip title={'Szczegóły'}>
-                    <InfoSharpIcon color={'disabled'} />
+                <Tooltip title={'Szczegóły'} placement={'right'}>
+                    <IconButton>
+                        <InfoSharpIcon color={'disabled'} />
+                    </IconButton>
                 </Tooltip>
             </Stack>
         </Box>
