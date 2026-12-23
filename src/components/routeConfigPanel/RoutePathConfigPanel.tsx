@@ -1,5 +1,5 @@
 import styles from './RouteConfigPanel.module.css';
-import {FormControl, FormControlLabel, FormLabel, Radio, RadioGroup} from '@mui/material';
+import {FormControl, FormControlLabel, Radio, RadioGroup} from '@mui/material';
 import {type RoutePathMode, setRoutePathMode} from '../../app/route-path-mode-slice.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/hooks.ts';
 
@@ -11,7 +11,6 @@ export function RoutePathConfigPanel() {
             <h2>Route Config</h2>
 
             <FormControl component={'fieldset'}>
-                <FormLabel component={'legend'}>Style</FormLabel>
                 <RadioGroup defaultValue={routePathMode}>
                     <FormControlLabel
                         value="line"

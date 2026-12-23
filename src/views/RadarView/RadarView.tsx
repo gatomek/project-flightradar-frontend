@@ -16,8 +16,9 @@ import Tooltip from '@mui/material/Tooltip';
 import {useState} from 'react';
 import {RoutePathConfigPanel} from '../../components/routeConfigPanel/RoutePathConfigPanel.tsx';
 import IconButton from '@mui/material/IconButton';
+import {FilterPanel} from '../../components/filterPanel/FilterPanel.tsx';
 
-type View = 'flight-table' | 'route-config';
+type View = 'flight-table' | 'route-config' | 'filters';
 
 export function RadarView() {
     const [view, setView] = useState<View>('flight-table');
@@ -33,7 +34,10 @@ export function RadarView() {
             >
                 <Tooltip title={'Filtracja'} placement={'right'}>
                     <IconButton>
-                        <FilterAltSharpIcon color={'disabled'} />
+                        <FilterAltSharpIcon
+                            onClick={() => setView('filters')}
+                            color={view === 'filters' ? 'primary' : 'secondary'}
+                        />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title={'Konfiguracja toru lotu'} placement={'right'}>
@@ -73,7 +77,15 @@ export function RadarView() {
                     </IconButton>
                 </Tooltip>
             </Stack>
-            <Box className={styles.left}>{view === 'flight-table' ? <FlightTable /> : <RoutePathConfigPanel />}</Box>
+            <Box className={styles.left}>
+                {
+                    {
+                        'flight-table': <FlightTable />,
+                        'route-config': <RoutePathConfigPanel />,
+                        filters: <FilterPanel />
+                    }[view]
+                }
+            </Box>
             <Box className={styles.middle}>
                 <FlightMap />
             </Box>
