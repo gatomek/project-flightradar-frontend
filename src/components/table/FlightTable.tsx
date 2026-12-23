@@ -26,7 +26,7 @@ export function FlightTable() {
         enableRowNumbers: true,
         enableRowSelection: false,
         enableBottomToolbar: false,
-        enableGlobalFilterModes: true,
+        enableGlobalFilterModes: false,
         enablePagination: false,
         positionToolbarAlertBanner: 'none',
         enableRowVirtualization: true,

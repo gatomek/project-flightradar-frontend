@@ -4,6 +4,18 @@
     display: flex;
 }
 
+.leftToolStrip {
+    width: var(--radar-toolstrip-panel-width);
+    border-right: solid 1px gray;
+    padding: 5px;
+}
+
+.rightToolStrip {
+    width: var(--radar-toolstrip-panel-width);
+    border-left: solid 1px gray;
+    padding: 5px;
+}
+
 .left {
     width: var(--radar-left-panel-width);
     height: 100%;
@@ -11,7 +23,9 @@
 }
 
 .middle {
-    width: calc(100% - var(--radar-left-panel-width) - var(--radar-right-panel-width));
+    width: calc(
+        100% - var(--radar-left-panel-width) - var(--radar-right-panel-width) - 2 * var(--radar-toolstrip-panel-width)
+    );
     overflow: hidden;
 }
 

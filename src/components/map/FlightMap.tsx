@@ -19,6 +19,7 @@ import styles from './FlightMap.module.css';
 import {useCurrentFlightApi} from '../../hooks/useCurrentFlightApi.ts';
 import {makeRouteLineCollection, makeRoutePointCollection} from './makeRoutePointCollection.ts';
 import {flightPointIcon} from './icon/flightPointIconUtils.ts';
+import type {RoutePathMode} from '../../app/route-path-mode-slice.ts';
 
 const routeOptions: PathOptions = {
     color: 'blue',
@@ -63,6 +64,7 @@ export function FlightMap() {
     const [tileLayer] = useState<CustomTileLayer>(stadiaMapsTileLayer);
     const {data, isError} = useLiveAirplanesApi();
     const icao: string = useAppSelector((state) => state.aircraft.icao);
+    const routePathMode: RoutePathMode = useAppSelector((state) => state.routePathMode.mode);
     const {data: currentFlight} = useCurrentFlightApi();
     const dispatch = useAppDispatch();
     const aircraftCollection: Feature<Point>[] = useMemo(
@@ -150,7 +152,7 @@ export function FlightMap() {
                 {otherAircrafts.map((f) => featureToMarker(f))}
             </MarkerClusterGroup>
             {markerAircrafts.map((f) => featureToMarker(f))}
-            {routePointCollection.map((f) => featureToFlightPointMarker(f))}
+            {routePathMode === 'pointLine' && routePointCollection.map((f) => featureToFlightPointMarker(f))}
             {featureToFlightLineRoute(routeLineCollection)}
         </MapContainer>
     );
