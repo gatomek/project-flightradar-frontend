@@ -13,7 +13,7 @@ import {flightTableTheme} from './flightTableTheme.ts';
 import {flightTableColumns} from './flightTableColumns.ts';
 
 export function FlightTable() {
-    const {data, isLoading, refetch} = useLiveAirplanesApi();
+    const {data, refetch} = useLiveAirplanesApi();
     const dispatch = useAppDispatch();
     const icao: string = useAppSelector((state) => state.aircraft.icao);
     const flightData = useMemo<Airplane[]>(() => makeFlightData(data, icao), [data, icao]);
@@ -45,10 +45,7 @@ export function FlightTable() {
                 cursor: 'pointer',
                 backgroundColor: row.original.selected ? 'lemonchiffon' : 'inherit'
             }
-        }),
-        state: {
-            isLoading
-        }
+        })
     });
 
     return (

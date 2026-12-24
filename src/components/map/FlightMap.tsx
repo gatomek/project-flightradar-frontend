@@ -38,21 +38,30 @@ const MapClickHandler = (props: Readonly<MapClickHandlerProps>) => {
     return null;
 };
 
+const iconSize = L.point(33, 33, true);
+
 const createClusterCustomIcon = (cluster: L.MarkerCluster) => {
     const count = cluster.getChildCount();
     return L.divIcon({
         html: `<span>${count}</span>`,
         className: `cluster-icon ${getClassNameByMarkerCount(count)}`,
-        iconSize: L.point(33, 33, true)
+        iconSize: iconSize
     });
 };
 
 const featureToFlightPointMarker = (f: Feature<Point>) => (
     <Marker
+        key={f.properties?.desc}
         title={new Date(f.properties?.desc).toLocaleString()}
         position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
         icon={flightPointIcon}
         zIndexOffset={-100}
+        bubblingMouseEvents={false}
+        eventHandlers={{
+            click: () => {
+                /* empty */
+            }
+        }}
     />
 );
 
@@ -93,38 +102,45 @@ export function FlightMap() {
         [dispatch]
     );
 
-    const featureToMarker = (f: Feature<Point>) => {
-        const heading = f.properties?.heading ?? 0;
-        return (
-            <Marker
-                bubblingMouseEvents={false}
-                interactive={true}
-                key={f.properties?.icao + ':' + heading}
-                title={f.properties?.icao}
-                position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
-                icon={paramsToIcon(f.properties?.colorMarker, f.properties?.marker, f.properties?.heading)}
-                rotation={degreeToRadians(heading)}
-                eventHandlers={{
-                    click: (evt) => {
-                        onMarkerClickHandler(evt, f);
-                    }
-                }}
-            >
-                <Tooltip direction={'top'} opacity={0.75} content={f.properties?.desc} />
-            </Marker>
-        );
-    };
+    const featureToMarker = useCallback(
+        (f: Feature<Point>) => {
+            const heading = f.properties?.heading ?? 0;
+            return (
+                <Marker
+                    bubblingMouseEvents={false}
+                    interactive={true}
+                    key={f.properties?.icao + ':' + heading}
+                    title={f.properties?.icao}
+                    position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
+                    icon={paramsToIcon(f.properties?.colorMarker, f.properties?.marker, f.properties?.heading)}
+                    rotation={degreeToRadians(heading)}
+                    eventHandlers={{
+                        click: (evt) => {
+                            onMarkerClickHandler(evt, f);
+                        }
+                    }}
+                >
+                    <Tooltip direction={'top'} opacity={0.75} content={f.properties?.desc} />
+                </Marker>
+            );
+        },
+        [onMarkerClickHandler]
+    );
 
-    const markerAircrafts: Feature<Point>[] = [];
-    const otherAircrafts: Feature<Point>[] = [];
-    for (const f of aircraftCollection) {
-        const toMarkers = f.properties?.icao === icao || f.properties?.type === 'TWR';
-        if (toMarkers) {
-            markerAircrafts.push(f);
-        } else {
-            otherAircrafts.push(f);
+    const {markerAircrafts, clusteredAircrafts} = useMemo(() => {
+        const markers: Feature<Point>[] = [];
+        const clustered: Feature<Point>[] = [];
+
+        for (const f of aircraftCollection) {
+            if (f.properties?.type === 'TWR' || f.properties?.icao === icao) {
+                markers.push(f);
+            } else {
+                clustered.push(f);
+            }
         }
-    }
+
+        return {markerAircrafts: markers, clusteredAircrafts: clustered};
+    }, [aircraftCollection, icao]);
 
     return (
         <MapContainer
@@ -133,27 +149,32 @@ export function FlightMap() {
             zoom={10}
             scrollWheelZoom={true}
             doubleClickZoom={false}
+            preferCanvas={true}
         >
             <TileLayerSetter url={tileLayer.url} attribution={tileLayer.attribution} />
             <MapClickHandler onMapClick={onMapClickHandler} />
-            <MarkerClusterGroup
-                chunkedLoading={true}
-                maxClusterRadius={100}
-                disableClusteringAtZoom={8}
-                animateAddingMarkers={false}
-                animate={true}
-                removeOutsideVisibleBounds={true}
-                showCoverageOnHover={false}
-                chunkDelay={300}
-                chunkInterval={300}
-                iconCreateFunction={createClusterCustomIcon}
-                spiderfyOnMaxZoom={false}
-            >
-                {otherAircrafts.map((f) => featureToMarker(f))}
-            </MarkerClusterGroup>
+            {clusteredAircrafts.length > 0 && (
+                <MarkerClusterGroup
+                    chunkedLoading={true}
+                    maxClusterRadius={100}
+                    disableClusteringAtZoom={8}
+                    animateAddingMarkers={false}
+                    animate={true}
+                    removeOutsideVisibleBounds={true}
+                    showCoverageOnHover={false}
+                    chunkDelay={1000}
+                    chunkInterval={1000}
+                    iconCreateFunction={createClusterCustomIcon}
+                    spiderfyOnMaxZoom={false}
+                >
+                    {clusteredAircrafts.map((f) => featureToMarker(f))}
+                </MarkerClusterGroup>
+            )}
             {markerAircrafts.map((f) => featureToMarker(f))}
-            {routePathMode === 'pointLine' && routePointCollection.map((f) => featureToFlightPointMarker(f))}
-            {featureToFlightLineRoute(routeLineCollection)}
+            {icao.length > 0 &&
+                routePathMode === 'pointLine' &&
+                routePointCollection.map((f) => featureToFlightPointMarker(f))}
+            {icao.length > 0 && featureToFlightLineRoute(routeLineCollection)}
         </MapContainer>
     );
 }
