@@ -33,9 +33,9 @@ export function makeFlightData(data: undefined | AircraftData, icao: string): Ai
             const hex = ac.hex;
             const military: boolean = isMilitary(ac);
             const interesting: boolean = isInteresting(ac);
-
             const selected: boolean = hex === icao;
             return {
+                key: hex,
                 hex,
                 type: ac.t,
                 desc: ac.desc,

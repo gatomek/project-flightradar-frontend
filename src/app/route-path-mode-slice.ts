@@ -7,7 +7,7 @@ interface RoutePathModeState {
 }
 
 const initialState: RoutePathModeState = {
-    mode: 'pointLine'
+    mode: 'line'
 };
 
 const routePathModeSlice = createSlice({
