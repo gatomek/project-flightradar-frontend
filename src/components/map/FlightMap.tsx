@@ -142,7 +142,7 @@ export function FlightMap() {
         return {markerAircrafts: markers, clusteredAircrafts: clustered};
     }, [aircraftCollection, icao]);
 
-    const icaoFound = aircraftCollection.find(l => l.properties?.icao === icao);
+    const icaoFound = aircraftCollection.find((l) => l.properties?.icao === icao);
 
     return (
         <MapContainer
@@ -173,10 +173,11 @@ export function FlightMap() {
                 </MarkerClusterGroup>
             )}
             {markerAircrafts.map((f) => featureToMarker(f))}
-            {icao.length > 0 && icaoFound && routePathMode === 'pointLine' &&
+            {icao.length > 0 &&
+                icaoFound &&
+                routePathMode === 'pointLine' &&
                 routePointCollection.map((f) => featureToFlightPointMarker(f))}
-            {icao.length > 0 && icaoFound &&
-                routePathToPolyline(routePath)}
+            {icao.length > 0 && icaoFound && routePathToPolyline(routePath)}
         </MapContainer>
     );
 }
