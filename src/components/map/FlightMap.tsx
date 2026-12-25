@@ -17,7 +17,7 @@ import {type CustomTileLayer, type MapClickHandlerProps} from './FlightMap.types
 import {degreeToRadians, getClassNameByMarkerCount, paramsToIcon} from './FlightMapTools.ts';
 import styles from './FlightMap.module.css';
 import {useCurrentFlightApi} from '../../hooks/useCurrentFlightApi.ts';
-import {makeRouteLineCollection, makeRoutePointCollection} from './makeRoutePointCollection.ts';
+import {makeRoutePath, makeRoutePathPoints} from './routePathTools.ts';
 import {flightPointIcon} from './icon/flightPointIconUtils.ts';
 import type {RoutePathMode} from '../../app/route-path-mode-slice.ts';
 
@@ -65,7 +65,7 @@ const featureToFlightPointMarker = (f: Feature<Point>) => (
     />
 );
 
-const featureToFlightLineRoute = (f: Feature<LineString, GeoJsonProperties>) => {
+const routePathToPolyline = (f: Feature<LineString, GeoJsonProperties>) => {
     return <Polyline pathOptions={routeOptions} positions={f.geometry.coordinates.map((p) => [p[1], p[0]])} />;
 };
 
@@ -82,12 +82,12 @@ export function FlightMap() {
     );
 
     const routePointCollection: Feature<Point>[] = useMemo(
-        () => makeRoutePointCollection(currentFlight?.icao, currentFlight?.route),
+        () => makeRoutePathPoints(currentFlight?.icao, currentFlight?.route),
         [currentFlight]
     );
 
-    const routeLineCollection: Feature<LineString, GeoJsonProperties> = useMemo(
-        () => makeRouteLineCollection(currentFlight?.icao, currentFlight?.route),
+    const routePath: Feature<LineString, GeoJsonProperties> = useMemo(
+        () => makeRoutePath(currentFlight?.icao, currentFlight?.route),
         [currentFlight]
     );
 
@@ -142,6 +142,8 @@ export function FlightMap() {
         return {markerAircrafts: markers, clusteredAircrafts: clustered};
     }, [aircraftCollection, icao]);
 
+    const icaoFound = aircraftCollection.find((l) => l.properties?.icao === icao);
+
     return (
         <MapContainer
             className={styles.root}
@@ -172,9 +174,10 @@ export function FlightMap() {
             )}
             {markerAircrafts.map((f) => featureToMarker(f))}
             {icao.length > 0 &&
+                icaoFound &&
                 routePathMode === 'pointLine' &&
                 routePointCollection.map((f) => featureToFlightPointMarker(f))}
-            {icao.length > 0 && featureToFlightLineRoute(routeLineCollection)}
+            {icao.length > 0 && icaoFound && routePathToPolyline(routePath)}
         </MapContainer>
     );
 }

@@ -1,7 +1,7 @@
 import type {Feature, GeoJsonProperties, LineString, Point} from 'geojson';
 import type {FlightPoint} from '../query/model/FlightPoint.ts';
 
-export function makeRoutePointCollection(hex?: string, data?: FlightPoint[]): Feature<Point>[] {
+export function makeRoutePathPoints(hex?: string, data?: FlightPoint[]): Feature<Point>[] {
     if (!data) {
         return [];
     }
@@ -22,7 +22,7 @@ export function makeRoutePointCollection(hex?: string, data?: FlightPoint[]): Fe
     });
 }
 
-export function makeRouteLineCollection(hex?: string, data?: FlightPoint[]): Feature<LineString, GeoJsonProperties> {
+export function makeRoutePath(hex?: string, data?: FlightPoint[]): Feature<LineString, GeoJsonProperties> {
     const points: undefined | [number, number][] = data?.map((point: FlightPoint) => {
         const {lng, lat} = point;
         return [lng, lat];
