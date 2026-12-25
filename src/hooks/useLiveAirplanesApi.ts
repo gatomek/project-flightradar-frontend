@@ -4,7 +4,7 @@ import {useKeycloak} from '@react-keycloak/web';
 import {useAppSelector} from './hooks';
 import type {Category} from '../app/filter-slice';
 
-const BASE_URL = 'https://113-30-190-16.cloud-xip.com:12000/logs';
+const BASE_URL = 'https://113-30-190-16.cloud-xip.com:12000/api/logs';
 
 function buildLiveUrl(category: Category): string {
     const url = new URL(BASE_URL);
