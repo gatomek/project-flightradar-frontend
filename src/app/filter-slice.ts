@@ -1,13 +1,13 @@
 import {createSlice} from '@reduxjs/toolkit';
 
-export type Category = 'all' | 'military';
+export type Category = 'ALL' | 'MILITARY' | 'INTERESTING';
 
 interface FilterState {
     category: Category;
 }
 
 const initialState: FilterState = {
-    category: 'all'
+    category: 'ALL'
 };
 
 const filterSlice = createSlice({
