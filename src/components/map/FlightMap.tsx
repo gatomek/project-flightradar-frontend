@@ -71,10 +71,7 @@ const routePathToPolyline = (f: Feature<LineString, GeoJsonProperties>) => {
     return <Polyline pathOptions={routeOptions} positions={f.geometry.coordinates.map((p) => [p[1], p[0]])} />;
 };
 
-function normalizeCurrentFlight(
-    currentFlight: CurrentFlight,
-    data: AircraftData
-): CurrentFlight | undefined {
+function normalizeCurrentFlight(currentFlight: CurrentFlight, data: AircraftData): CurrentFlight | undefined {
     const icao = currentFlight.icao;
     const tst = new Date(data.now);
     const filtered = currentFlight.route?.filter((p) => new Date(p.ts).getTime() <= tst.getTime());
@@ -201,10 +198,7 @@ export function FlightMap() {
                 routePathMode === 'pointLine' &&
                 routePointCollection &&
                 routePointCollection.map((f) => featureToFlightPointMarker(f))}
-            {icao.length > 0 &&
-                icaoFound &&
-                routePath &&
-                routePathToPolyline(routePath)}
+            {icao.length > 0 && icaoFound && routePath && routePathToPolyline(routePath)}
         </MapContainer>
     );
 }
