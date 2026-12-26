@@ -20,6 +20,8 @@ import {useCurrentFlightApi} from '../../hooks/useCurrentFlightApi.ts';
 import {makeRoutePath, makeRoutePathPoints} from './routePathTools.ts';
 import {flightPointIcon} from './icon/flightPointIconUtils.ts';
 import type {RoutePathMode} from '../../app/route-path-mode-slice.ts';
+import type {AircraftData} from '../query/model/AircraftData.ts';
+import type {CurrentFlight} from '../query/model/CurrentFlight.ts';
 
 const routeOptions: PathOptions = {
     color: 'blue',
@@ -69,6 +71,16 @@ const routePathToPolyline = (f: Feature<LineString, GeoJsonProperties>) => {
     return <Polyline pathOptions={routeOptions} positions={f.geometry.coordinates.map((p) => [p[1], p[0]])} />;
 };
 
+function normalizeCurrentFlight(currentFlight: CurrentFlight, data: AircraftData): CurrentFlight | undefined {
+    const icao = currentFlight.icao;
+    const tst = new Date(data.now);
+    const filtered = currentFlight.route?.filter((p) => new Date(p.ts).getTime() <= tst.getTime());
+    return {
+        icao: icao,
+        route: filtered
+    };
+}
+
 export function FlightMap() {
     const [tileLayer] = useState<CustomTileLayer>(stadiaMapsTileLayer);
     const {data, isError} = useLiveAirplanesApi();
@@ -81,14 +93,19 @@ export function FlightMap() {
         [data, icao, isError]
     );
 
-    const routePointCollection: Feature<Point>[] = useMemo(
-        () => makeRoutePathPoints(currentFlight?.icao, currentFlight?.route),
-        [currentFlight]
+    const normalizedCurrentFlight = useMemo(
+        () => currentFlight && data && normalizeCurrentFlight(currentFlight, data),
+        [currentFlight, data]
     );
 
-    const routePath: Feature<LineString, GeoJsonProperties> = useMemo(
-        () => makeRoutePath(currentFlight?.icao, currentFlight?.route),
-        [currentFlight]
+    const routePointCollection: undefined | Feature<Point>[] = useMemo(
+        () => normalizedCurrentFlight && makeRoutePathPoints(normalizedCurrentFlight),
+        [normalizedCurrentFlight]
+    );
+
+    const routePath: undefined | Feature<LineString, GeoJsonProperties> = useMemo(
+        () => normalizedCurrentFlight && makeRoutePath(normalizedCurrentFlight),
+        [normalizedCurrentFlight]
     );
 
     const onMapClickHandler = useCallback(() => {
@@ -142,7 +159,10 @@ export function FlightMap() {
         return {markerAircrafts: markers, clusteredAircrafts: clustered};
     }, [aircraftCollection, icao]);
 
-    const icaoFound = aircraftCollection.find((l) => l.properties?.icao === icao);
+    const icaoFound = useMemo(
+        () => aircraftCollection.find((l) => l.properties?.icao === icao),
+        [aircraftCollection, icao]
+    );
 
     return (
         <MapContainer
@@ -176,8 +196,9 @@ export function FlightMap() {
             {icao.length > 0 &&
                 icaoFound &&
                 routePathMode === 'pointLine' &&
+                routePointCollection &&
                 routePointCollection.map((f) => featureToFlightPointMarker(f))}
-            {icao.length > 0 && icaoFound && routePathToPolyline(routePath)}
+            {icao.length > 0 && icaoFound && routePath && routePathToPolyline(routePath)}
         </MapContainer>
     );
 }

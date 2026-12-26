@@ -1,12 +1,14 @@
 import type {Feature, GeoJsonProperties, LineString, Point} from 'geojson';
 import type {FlightPoint} from '../query/model/FlightPoint.ts';
+import type {CurrentFlight} from '../query/model/CurrentFlight.ts';
 
-export function makeRoutePathPoints(hex?: string, data?: FlightPoint[]): Feature<Point>[] {
-    if (!data) {
+export function makeRoutePathPoints(currentFlight: CurrentFlight): Feature<Point>[] {
+    const route = currentFlight.route;
+    if (!route) {
         return [];
     }
 
-    return data.map((point: FlightPoint): Feature<Point, GeoJsonProperties> => {
+    return route.map((point: FlightPoint): Feature<Point, GeoJsonProperties> => {
         const {lng, lat, ts} = point;
         return {
             type: 'Feature',
@@ -16,13 +18,15 @@ export function makeRoutePathPoints(hex?: string, data?: FlightPoint[]): Feature
             },
             properties: {
                 desc: ts,
-                icao: hex
+                icao: currentFlight.icao
             }
         };
     });
 }
 
-export function makeRoutePath(hex?: string, data?: FlightPoint[]): Feature<LineString, GeoJsonProperties> {
+export function makeRoutePath(currentFlight: CurrentFlight): Feature<LineString, GeoJsonProperties> {
+    const data = currentFlight?.route;
+
     const points: undefined | [number, number][] = data?.map((point: FlightPoint) => {
         const {lng, lat} = point;
         return [lng, lat];
@@ -35,7 +39,7 @@ export function makeRoutePath(hex?: string, data?: FlightPoint[]): Feature<LineS
             coordinates: points ?? []
         },
         properties: {
-            icao: hex ?? undefined
+            icao: currentFlight.icao
         }
     };
 }
