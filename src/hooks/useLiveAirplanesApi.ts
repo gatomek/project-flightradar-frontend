@@ -1,4 +1,4 @@
-import {useQuery} from '@tanstack/react-query';
+import {useQuery, useQueryClient} from '@tanstack/react-query';
 import type {AircraftData} from '../components/query/model/AircraftData';
 import {useKeycloak} from '@react-keycloak/web';
 import {useAppSelector} from './hooks';
@@ -17,6 +17,7 @@ function buildLiveUrl(category: Category): string {
 export function useLiveAirplanesApi() {
     const {keycloak} = useKeycloak();
     const category: Category = useAppSelector((state) => state.filter.category);
+    const queryClient = useQueryClient();
     const targetUrl = buildLiveUrl(category);
 
     const {data, isLoading, isFetching, isError, refetch} = useQuery({
@@ -29,6 +30,7 @@ export function useLiveAirplanesApi() {
             if (!res.ok) {
                 throw new Error(`Failed to fetch flight data: ${res.status} ${res.statusText}`);
             }
+            void queryClient.invalidateQueries({queryKey: ['current']});
             const json = await res.json();
             return json as AircraftData;
         },
