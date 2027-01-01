@@ -1,8 +1,8 @@
 # Flightradar
 
-## GitHub
+## GitHub Repo
 
-https://github.com/gatomek/project-flightradar-frontend
+- https://github.com/gatomek/project-flightradar-frontend
 
 ## Application
 
@@ -14,20 +14,6 @@ https://github.com/gatomek/project-flightradar-frontend
 - https://gatomek.github.io/kata-flightradar-radars
 - https://gatomek.github.io/kata-flightradar-flight
 
-## NPM modules
-
-- @mui/material
-- @emotion/react
-- @emotion/styled
-- @mui/icons-material
-- material-react-table
-- @mui/x-date-pickers
-- @tanstack/react-query
-- @reduxjs/toolkit
-- react-redux
-- keycloak-js
-- @react-keycloak/web
-
 ## GIS
 
 - https://www.youtube.com/@gissolutions4604/videos
@@ -36,19 +22,6 @@ https://github.com/gatomek/project-flightradar-frontend
 
 - https://react-leaflet.js.org/docs/example-external-state/
 - https://akursat.gitbook.io/marker-cluster/api
-
-## ADS-B Links
-
-- https://airplanes.live/rest-api-adsb-data-field-descriptions/
-- https://www.adsbexchange.com/version-2-api-wip/
-- https://www.adsbexchange.com/emitter-category-ads-b-do-260b-2-2-3-2-5-2/
-- https://mode-s.org/1090mhz/content/ads-b/2-identification.html
-- https://api.airplanes.live/v2/point/51.00/21.00/100
-- https://globe.adsbexchange.com/?icao=4d03cb
-- https://www.jetphotos.com/photo/keyword/LX-N90453
-- https://www.adsbexchange.com/api-lite/#
-- https://rapidapi.com/adsbx/api/adsbexchange-com1
-- https://www.flightradar24.com/
 
 ## Interesting Resources
 
@@ -100,10 +73,4 @@ npm list
 npm list -g
 npm outdated
 npm run dev -- --force
-```
-
-## ESLINT Configuration
-
-```
-npm install --save-dev eslint @eslint/js typescript typescript-eslint
 ```
