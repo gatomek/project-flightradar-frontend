@@ -8,6 +8,5 @@ export interface Airplane {
     longitude: number;
     altitude: number | string;
     heading?: number;
-    info: string;
     selected: boolean;
 }
