@@ -11,7 +11,9 @@ function makeAircraftInfo(selected: boolean) {
 }
 
 export function makeFlightData(data: undefined | AircraftData, icao: string): Airplane[] {
-    if (!data) return [];
+    if (!data || !data.ac) {
+        return [];
+    }
 
     return data.ac
         .toSorted((a: Aircraft, b: Aircraft) => a.hex.localeCompare(b.hex))
