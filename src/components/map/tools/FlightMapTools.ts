@@ -1,6 +1,6 @@
-import {paramsToTowerIcon} from './icon/towerIconUtils.ts';
-import {paramsToGroundIcon} from './icon/groundIconUtils.ts';
-import {paramsToFlightIcon} from './icon/flightIconUtils.ts';
+import {paramsToTowerIcon} from '../icon/towerIconUtils.ts';
+import {paramsToGroundIcon} from '../icon/groundIconUtils.ts';
+import {paramsToFlightIcon} from '../icon/flightIconUtils.ts';
 
 export const getClassNameByMarkerCount = (count: number): string => {
     if (count > 100) {

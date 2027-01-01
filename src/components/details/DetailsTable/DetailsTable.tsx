@@ -7,7 +7,7 @@ import type {AircraftParam} from './DetailsTable.types.ts';
 export const DetailsTable = () => {
     const {data: liveApiData} = useLiveAirplanesApi();
     const icao: string = useAppSelector((state): string => state.aircraft.icao);
-    const liveData = liveApiData?.ac.find((ac) => ac.hex === icao);
+    const liveData = liveApiData?.ac?.find((ac) => ac.hex === icao);
 
     const columns = useMemo<MRT_ColumnDef<AircraftParam>[]>(
         () => [

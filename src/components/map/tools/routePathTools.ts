@@ -1,6 +1,6 @@
 import type {Feature, GeoJsonProperties, LineString, Point} from 'geojson';
-import type {FlightPoint} from '../query/model/FlightPoint.ts';
-import type {CurrentFlight} from '../query/model/CurrentFlight.ts';
+import type {FlightPoint} from '../../query/model/FlightPoint.ts';
+import type {CurrentFlight} from '../../query/model/CurrentFlight.ts';
 
 export function makeRoutePathPoints(currentFlight: CurrentFlight): Feature<Point>[] {
     const route = currentFlight.route;

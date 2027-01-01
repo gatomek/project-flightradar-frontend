@@ -1,6 +1,6 @@
 import type {Feature, GeoJsonProperties, Point} from 'geojson';
-import type {AircraftData} from '../query/model/AircraftData.ts';
-import type {Aircraft} from '../query/model/Aircraft.ts';
+import type {AircraftData} from '../../query/model/AircraftData.ts';
+import type {Aircraft} from '../../query/model/Aircraft.ts';
 
 const toColorMarker = (ac: Aircraft): undefined | 'TWR' | 'GND' => {
     if (ac.t === 'TWR') {
@@ -13,7 +13,7 @@ const toColorMarker = (ac: Aircraft): undefined | 'TWR' | 'GND' => {
 };
 
 export function makeAircraftCollection(data: AircraftData | undefined, icao: string): Feature<Point>[] {
-    if (!data) {
+    if (!data || !data.ac) {
         return [];
     }
 
