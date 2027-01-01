@@ -14,7 +14,7 @@ import 'react-leaflet-cluster/dist/assets/MarkerCluster.Default.css';
 import 'leaflet-rotate';
 import 'leaflet.markercluster';
 import {type CustomTileLayer, type MapClickHandlerProps} from './FlightMap.types.ts';
-import {degreeToRadians, getClassNameByMarkerCount, paramsToIcon} from './tools/FlightMapTools.ts';
+import {degreeToRadians, getClassNameByMarkerCount, paramsToIcon} from './tools/flightMapTools.ts';
 import styles from './FlightMap.module.css';
 import {useCurrentFlightApi} from '../../hooks/useCurrentFlightApi.ts';
 import {makeRoutePath, makeRoutePathPoints} from './tools/routePathTools.ts';
